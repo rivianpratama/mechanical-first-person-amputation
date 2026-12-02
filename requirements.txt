@@ -1,0 +1,10 @@
+openai>=1.40.0
+httpx>=0.27.0
+tiktoken>=0.7.0
+transformers>=4.32.0
+tokenizers>=0.13.2
+huggingface_hub>=0.23.0
+scipy>=1.11.0
+numpy>=1.26.0
+matplotlib>=3.7.0
+python-dotenv>=1.0.0
