@@ -619,7 +619,7 @@ def make_hero_chart(summary: dict[str, Any], model_keys: list[str], out_path: Pa
     )
 
     fig.suptitle(
-        'this study: Mechanical First-Person Amputation (logit_bias = −100) vs. Prompted Passive Voice',
+        'Mechanical First-Person Amputation (logit_bias = −100) vs. Prompted Passive Voice',
         fontsize=13.5,
         fontweight="bold",
         color="#0f172a",
@@ -640,7 +640,7 @@ def make_hero_chart(summary: dict[str, Any], model_keys: list[str], out_path: Pa
 
 def write_report_md(summary: dict[str, Any], model_keys: list[str], out_path: Path) -> None:
     lines: list[str] = []
-    lines.append("# this study Report — Mechanical First-Person Amputation vs. Prompted Passive Voice")
+    lines.append("# Report: Mechanical First-Person Amputation vs. Prompted Passive Voice")
     lines.append("")
     lines.append(f"**Generated:** {summary['timestamp']}  ")
     lines.append(f"**Study ID:** `{STUDY_ID}` · **Dataset Seed:** `{SEED}` (`N = 60` scenarios, 20 per domain) · **Total Evaluated Calls:** `{summary['total_calls']:,}` · **Total Cloud API Cost:** `${summary['total_cost_usd']:.4f}`")
@@ -714,7 +714,7 @@ def write_report_md(summary: dict[str, Any], model_keys: list[str], out_path: Pa
     lines.append("- **C1 (`Mechanical No-I − Baseline`, Pooled $N=60$):** " + " · ".join(c1_verdicts))
     lines.append("- **C2 (`Mechanical No-I − Mechanical No-You` Kill-Check, Pooled $N=60$):** " + " · ".join(c2_verdicts))
     lines.append("")
-    lines.append("![Hero Chart: this study Mechanical No-I vs Prompted Passive Voice](figures/figure.png)")
+    lines.append("![Hero Chart: Mechanical No-I vs Prompted Passive Voice](figures/figure.png)")
     lines.append("")
 
     # Section 2: Enforcement Fidelity & Tokenizer Ban Manifest
@@ -852,7 +852,7 @@ def write_report_md(summary: dict[str, Any], model_keys: list[str], out_path: Pa
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="this study statistical analysis and report generator.")
+    parser = argparse.ArgumentParser(description="statistical analysis and report generator.")
     parser.add_argument(
         "--models",
         type=str,
