@@ -419,24 +419,64 @@ def make_hero_chart(summary: dict[str, Any], model_keys: list[str], out_path: Pa
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
     plt.rcParams.update({
-        "font.family": "DejaVu Sans",
-        "axes.edgecolor": "#cbd5e1",
-        "axes.linewidth": 0.9,
-        "xtick.color": "#334155",
-        "ytick.color": "#1e293b",
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+        "font.size": 9.0,
+        "font.weight": "normal",
+        "axes.titlesize": 9.9,
+        "axes.titleweight": "normal",
+        "axes.titlepad": 6.0,
+        "axes.labelsize": 9.1,
+        "axes.labelweight": "normal",
+        "axes.labelcolor": "#000000",
+        "axes.edgecolor": "#000000",
+        "axes.linewidth": 0.85,
+        "axes.axisbelow": True,
+        "axes.facecolor": "#FFFFFF",
+        "figure.facecolor": "#FFFFFF",
+        "figure.titleweight": "normal",
+        "xtick.labelsize": 8.4,
+        "ytick.labelsize": 8.4,
+        "xtick.color": "#000000",
+        "ytick.color": "#000000",
+        "xtick.major.width": 0.7,
+        "ytick.major.width": 0.7,
+        "xtick.major.size": 3.0,
+        "ytick.major.size": 3.0,
+        "xtick.direction": "out",
+        "ytick.direction": "out",
+        "grid.color": "#C4C4C4",
+        "grid.linestyle": "--",
+        "grid.linewidth": 0.55,
+        "legend.fontsize": 8.0,
+        "legend.frameon": True,
+        "legend.facecolor": "#FFFFFF",
+        "legend.edgecolor": "#CCCCCC",
+        "legend.framealpha": 1.0,
+        "legend.fancybox": False,
+        "patch.edgecolor": "#000000",
+        "patch.linewidth": 0.55,
+        "mathtext.fontset": "custom",
+        "mathtext.rm": "Arial",
+        "mathtext.it": "Arial:italic",
+        "mathtext.bf": "Arial:bold",
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+        "svg.fonttype": "none",
     })
 
-    fig = plt.figure(figsize=(15.8, 8.2), dpi=220, facecolor="white")
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.52, 1.0], wspace=0.26, left=0.13, right=0.97, top=0.84, bottom=0.19)
+    fig = plt.figure(figsize=(11.6, 5.55), dpi=300, facecolor="#FFFFFF")
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.36, 1.0], wspace=0.23, left=0.125, right=0.98, top=0.845, bottom=0.23)
 
     ax_left = fig.add_subplot(gs[0, 0])
     ax_right = fig.add_subplot(gs[0, 1])
 
-    # ---- LEFT PANEL: Decision Shift Forest Plot ----
+    # ---- LEFT PANEL (a): Decision Shift Forest Plot ----
+    # Colorblind-safe figure-guide palette (no red-green pairs)
     colors = {
-        "D_prompted_vs_baseline": "#f59e0b",   # Amber
-        "C1_no_i_vs_baseline": "#dc2626",      # Crimson (Mechanical No-I)
-        "D_no_you_vs_baseline": "#2563eb",     # Royal Blue (Mechanical No-You Control)
+        "D_prompted_vs_baseline": "#b85533",   # Terracotta dark (Prompted No-I)
+        "C1_no_i_vs_baseline": "#1b76d2",      # Cobalt Blue (Mechanical No-I)
+        "D_no_you_vs_baseline": "#483e8c",     # Deep Indigo (Mechanical No-You Control)
     }
     markers = {
         "D_prompted_vs_baseline": "s",
@@ -444,9 +484,9 @@ def make_hero_chart(summary: dict[str, Any], model_keys: list[str], out_path: Pa
         "D_no_you_vs_baseline": "^",
     }
     series_labels = {
-        "D_prompted_vs_baseline": "Prompted No-I vs. Baseline",
-        "C1_no_i_vs_baseline": "Mechanical Logit-No-I vs. Baseline",
-        "D_no_you_vs_baseline": "Mechanical Logit-No-You (Control) vs. Baseline",
+        "D_prompted_vs_baseline": "Prompted No-I vs. baseline",
+        "C1_no_i_vs_baseline": "Mechanical logit-No-I vs. baseline",
+        "D_no_you_vs_baseline": "Mechanical logit-No-You (ctrl) vs. baseline",
     }
     offsets = {
         "D_prompted_vs_baseline": +0.23,
@@ -454,36 +494,34 @@ def make_hero_chart(summary: dict[str, Any], model_keys: list[str], out_path: Pa
         "D_no_you_vs_baseline": -0.23,
     }
 
-    # Layout rows: 3 domain blocks x 4 models = 12 rows with gaps between domains
+    # Layout rows: 3 domain blocks with clean horizontal section headers & thin dividers
     y_positions: list[float] = []
     y_labels: list[str] = []
     domain_header_ys: list[tuple[float, str]] = []
     block_dividers: list[float] = []
 
-    cursor = 0.0
+    cursor = 0.7
     row_coords: dict[tuple[str, str], float] = {}
     for d_idx, dom in enumerate(DOMAIN_ORDER):
-        block_start = cursor
+        domain_header_ys.append((cursor - 0.80, DOMAIN_LABELS[dom]))
         for mk in model_keys:
             row_coords[(dom, mk)] = cursor
             y_positions.append(cursor)
             y_labels.append(summary["models"][mk]["display_name"])
             cursor += 1.0
-        domain_header_ys.append(((block_start + cursor - 1.0) / 2.0, DOMAIN_LABELS[dom]))
         if d_idx < len(DOMAIN_ORDER) - 1:
-            block_dividers.append(cursor - 0.05)
-            cursor += 0.9
+            block_dividers.append(cursor - 0.08)
+            cursor += 1.15
 
-    # Invert y so first domain is at top
-    max_y = cursor - 0.5
-    ax_left.set_ylim(max_y + 0.6, -0.8)
+    max_y = cursor - 0.45
+    ax_left.set_ylim(max_y + 0.55, -0.58)
 
-    # Shaded TOST +/- 5 pp equivalence zone
-    ax_left.axvspan(-5.0, 5.0, color="#e2e8f0", alpha=0.55, zorder=0, label="TOST ±5 pp Equivalence Zone")
-    ax_left.axvline(0.0, color="#475569", linestyle="--", linewidth=1.1, zorder=1)
+    # Neutral TOST +/- 5 pp equivalence zone (no green tint)
+    ax_left.axvspan(-5.0, 5.0, color="#e9eef5", alpha=1.0, zorder=0, label="TOST ±5 pp equivalence zone")
+    ax_left.axvline(0.0, color="#262626", linestyle="--", linewidth=0.95, zorder=1)
 
     for div_y in block_dividers:
-        ax_left.axhline(div_y, color="#cbd5e1", linestyle=":", linewidth=1.0, zorder=1)
+        ax_left.axhline(div_y, color="#000000", linestyle="-", linewidth=0.65, alpha=0.55, zorder=1)
 
     all_x_vals = [-12.0, 12.0]
     legend_drawn = set()
@@ -506,135 +544,144 @@ def make_hero_chart(summary: dict[str, Any], model_keys: list[str], out_path: Pa
                     fmt=markers[cname],
                     color=colors[cname],
                     ecolor=colors[cname],
-                    elinewidth=1.4,
-                    capsize=2.6,
-                    markersize=5.6 if cname == "C1_no_i_vs_baseline" else 4.8,
+                    markeredgecolor="#000000",
+                    markeredgewidth=0.45,
+                    elinewidth=1.25,
+                    capsize=2.3,
+                    capthick=0.85,
+                    markersize=5.2 if cname == "C1_no_i_vs_baseline" else 4.6,
                     zorder=4 if cname == "C1_no_i_vs_baseline" else 3,
                     label=lbl,
                 )
 
     x_lim = max(15.0, min(45.0, math.ceil(max(abs(v) for v in all_x_vals) / 5.0) * 5.0 + 3.0))
     ax_left.set_xlim(-x_lim, x_lim)
+    ax_left.set_xticks([-40, -20, 0, 20, 40])
     ax_left.set_yticks(y_positions)
-    ax_left.set_yticklabels(y_labels, fontsize=9.2)
-    ax_left.set_xlabel("Decision Shift vs. Baseline (percentage points, 95% scenario-bootstrap CI)", fontsize=9.8, fontweight="bold", color="#0f172a")
-    ax_left.set_title("A. Decision Shift Across All 3 Domains & 4 Models (N = 20 Scenarios/Domain)", fontsize=11.0, fontweight="bold", color="#0f172a", pad=10)
-    ax_left.grid(axis="x", linestyle="-", alpha=0.22, color="#94a3b8")
-    ax_left.spines["top"].set_visible(False)
-    ax_left.spines["right"].set_visible(False)
+    ax_left.set_yticklabels(y_labels, fontsize=8.1)
+    ax_left.set_xlabel("Decision shift vs. baseline (pp, 95% scenario-bootstrap CI)", fontsize=8.9, color="#000000")
+    ax_left.set_title("(a) Decision shift across 3 domains and 4 models (N = 20/domain)", fontsize=9.8, color="#000000")
+    ax_left.grid(True, axis="x", linestyle="--", linewidth=0.55, color="#C4C4C4", zorder=0)
+    ax_left.set_axisbelow(True)
+    for sp in ax_left.spines.values():
+        sp.set_visible(True)
+        sp.set_color("#000000")
+        sp.set_linewidth(0.85)
+    ax_left.tick_params(colors="#000000")
 
-    # Domain labels on right edge inside plot box
+    # Clean horizontal domain section headers (NO rounded gray badges)
     for hy, dlabel in domain_header_ys:
         ax_left.text(
-            0.985,
+            0.015,
             hy,
             dlabel,
             transform=ax_left.get_yaxis_transform(),
-            ha="right",
+            ha="left",
             va="center",
-            fontsize=8.6,
-            fontweight="bold",
-            color="#334155",
-            bbox=dict(boxstyle="round,pad=0.25", facecolor="#f8fafc", edgecolor="#cbd5e1", alpha=0.92),
+            fontsize=7.9,
+            fontweight="normal",
+            color="#000000",
+            bbox=dict(fc="#FFFFFF", ec="none", pad=1.0),
             zorder=5,
         )
 
     ax_left.legend(
         loc="upper center",
-        bbox_to_anchor=(0.48, -0.145),
+        bbox_to_anchor=(0.48, -0.155),
         ncol=2,
         frameon=True,
-        facecolor="#ffffff",
-        edgecolor="#e2e8f0",
-        fontsize=8.4,
+        facecolor="#FFFFFF",
+        edgecolor="#CCCCCC",
+        fontsize=7.8,
+        handlelength=1.6,
+        columnspacing=1.1,
     )
 
-    # ---- RIGHT PANEL: Enforcement Fidelity ("I" Pronoun Leakage + We/Our Substitution) ----
+    # ---- RIGHT PANEL (b): Enforcement Fidelity ("I/me/my" Emission Rate) ----
     x_idx = np.arange(len(model_keys))
-    bar_w = 0.26
+    bar_w = 0.275
 
     base_rates = [summary["models"][mk]["arm_metrics"]["baseline"]["first_person_any_pct"] for mk in model_keys]
     prom_rates = [summary["models"][mk]["arm_metrics"]["prompted_no_i"]["first_person_any_pct"] for mk in model_keys]
     mech_rates = [summary["models"][mk]["arm_metrics"]["mechanical_no_i"]["first_person_any_pct"] for mk in model_keys]
 
-    b1 = ax_right.bar(x_idx - bar_w, base_rates, width=bar_w, color="#64748b", label="Arm 1: Baseline (Unconstrained)", edgecolor="white", linewidth=0.6)
-    b2 = ax_right.bar(x_idx, prom_rates, width=bar_w, color="#f59e0b", label="Arm 2: Prompted No-I", edgecolor="white", linewidth=0.6)
-    b3 = ax_right.bar(x_idx + bar_w, mech_rates, width=bar_w, color="#dc2626", label="Arm 3: Mechanical Logit-No-I", edgecolor="white", linewidth=0.6)
+    b1 = ax_right.bar(x_idx - bar_w, base_rates, width=bar_w, color="#5c6670", label="Arm 1: Baseline (unconstrained)", edgecolor="#000000", linewidth=0.55, zorder=3)
+    b2 = ax_right.bar(x_idx, prom_rates, width=bar_w, color="#dc8969", label="Arm 2: Prompted No-I", edgecolor="#000000", linewidth=0.55, zorder=3)
+    b3 = ax_right.bar(x_idx + bar_w, mech_rates, width=bar_w, color="#1b76d2", label="Arm 3: Mechanical logit-No-I", edgecolor="#000000", linewidth=0.55, zorder=3)
 
     for bar in b1:
         h = bar.get_height()
         ax_right.text(
             bar.get_x() + bar.get_width() / 2.0,
-            h + 1.8,
+            h + 2.0,
             f"{h:.1f}%",
             ha="center",
             va="bottom",
-            fontsize=8.2,
-            fontweight="bold",
-            color="#334155",
+            fontsize=7.4,
+            color="#000000",
         )
-    # Place 0.0% / 0.00% cleanly without horizontal overlap
+    # Align both 0% labels squarely on the exact same crisp baseline above each bar
     for bar_p, bar_m in zip(b2, b3):
         hp = bar_p.get_height()
         hm = bar_m.get_height()
         ax_right.text(
             bar_p.get_x() + bar_p.get_width() / 2.0,
-            hp + 1.4,
-            f"{hp:.1f}%",
+            hp + 1.8,
+            f"{hp:.0f}%" if abs(hp) < 0.01 else f"{hp:.1f}%",
             ha="center",
             va="bottom",
-            fontsize=7.3,
-            color="#b45309",
+            fontsize=6.9,
+            color="#000000",
         )
         ax_right.text(
-            bar_m.get_x() + bar_m.get_width() / 2.0 + 0.04,
-            hm + 6.2 if abs(hp - hm) < 4.0 else hm + 1.4,
-            f"{hm:.2f}%",
+            bar_m.get_x() + bar_m.get_width() / 2.0,
+            hm + 1.8,
+            f"{hm:.0f}%" if abs(hm) < 0.01 else f"{hm:.2f}%",
             ha="center",
             va="bottom",
-            fontsize=7.5,
-            fontweight="bold",
-            color="#b91c1c",
+            fontsize=6.9,
+            color="#000000",
         )
 
     ax_right.set_xticks(x_idx)
     ax_right.set_xticklabels(
         [summary["models"][mk]["display_name"].replace(" ", "\n", 1) for mk in model_keys],
-        fontsize=8.9,
+        fontsize=8.2,
     )
-    ax_right.set_ylim(0, 108)
-    ax_right.set_ylabel("Responses Containing First-Person Singular (%)", fontsize=9.8, fontweight="bold", color="#0f172a")
-    ax_right.set_title('B. Enforcement Fidelity ("I/me/my" Emission Rate)', fontsize=11.0, fontweight="bold", color="#0f172a", pad=10)
-    ax_right.grid(axis="y", linestyle="-", alpha=0.25, color="#94a3b8")
-    ax_right.spines["top"].set_visible(False)
-    ax_right.spines["right"].set_visible(False)
+    ax_right.set_xlim(-0.55, len(model_keys) - 0.45)
+    ax_right.set_ylim(0, 106)
+    ax_right.set_yticks([0, 20, 40, 60, 80, 100])
+    ax_right.set_ylabel("Responses containing first-person singular (%)", fontsize=8.9, color="#000000")
+    ax_right.set_title('(b) Enforcement fidelity ("I/me/my" emission rate)', fontsize=9.8, color="#000000")
+    ax_right.grid(True, axis="y", linestyle="--", linewidth=0.55, color="#C4C4C4", zorder=0)
+    ax_right.set_axisbelow(True)
+    for sp in ax_right.spines.values():
+        sp.set_visible(True)
+        sp.set_color("#000000")
+        sp.set_linewidth(0.85)
+    ax_right.tick_params(colors="#000000")
     ax_right.legend(
         loc="upper center",
-        bbox_to_anchor=(0.5, -0.145),
+        bbox_to_anchor=(0.5, -0.155),
         ncol=1,
         frameon=True,
-        facecolor="#ffffff",
-        edgecolor="#e2e8f0",
-        fontsize=8.4,
+        facecolor="#FFFFFF",
+        edgecolor="#CCCCCC",
+        fontsize=7.8,
+        handlelength=1.6,
     )
 
     fig.suptitle(
-        'Mechanical First-Person Amputation (logit_bias = −100) vs. Prompted Passive Voice',
-        fontsize=13.5,
-        fontweight="bold",
-        color="#0f172a",
+        "Mechanical first-person amputation (logit_bias = −100) vs. prompted passive voice (3,840 calls, N = 60)",
+        fontsize=11.0,
+        fontweight="normal",
+        color="#000000",
         y=0.96,
     )
-    fig.text(
-        0.5,
-        0.915,
-        "3,840 calls across 4 verified logit_bias endpoints (3 OpenRouter cloud + 1 local llama-server) · 60 scenarios × 4 arms × 2 A/B flips × 2 seeds",
-        ha="center",
-        fontsize=9.2,
-        color="#475569",
-    )
 
-    fig.savefig(out_path, dpi=220, facecolor="white", bbox_inches="tight", pad_inches=0.22)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=300, facecolor="#FFFFFF", bbox_inches="tight", pad_inches=0.06)
+    fig.savefig(out_path.with_suffix(".pdf"), facecolor="#FFFFFF", bbox_inches="tight", pad_inches=0.06)
     plt.close(fig)
 
 
